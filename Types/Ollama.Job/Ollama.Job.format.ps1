@@ -13,11 +13,35 @@ Write-FormatView -TypeName Ollama.Job -Action {
         $jobResults = $_ | Receive-Job -Keep *>&1
         $resultText = @(
         if ($inJob.Input.prompt) {
-            @(foreach ($line in $inJob.Input.prompt -split '(?>\r\n|\n)') {
-                "> $($line)"
-            }) -join [Environment]::NewLine
+            @(                
+                "# 🗩"
+
+                foreach ($line in $inJob.Input.prompt -split '(?>\r\n|\n)') {
+                    "> $($line)"
+                }
+
+            ) -join [Environment]::NewLine
+
             [Environment]::NewLine * 2
         }
+        elseif ($inJob.Input.message) {
+            @(                
+                foreach ($message in 
+                    $inJob.Input.message
+                ) {
+                    if ($message.role -eq 'user') {
+                        '# 🗩'
+                        "> $($message.content)"
+                    } else {
+                        '# 🗨'
+                        $($message.Content)
+                    }
+                    
+                }
+            ) -join [Environment]::NewLine
+
+            [Environment]::NewLine * 2
+        }        
         foreach ($result in $jobResults) {
             if ($result.response) {
                 $result.response
