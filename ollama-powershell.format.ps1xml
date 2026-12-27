@@ -26,11 +26,35 @@
         $jobResults = $_ | Receive-Job -Keep *&gt;&amp;1
         $resultText = @(
         if ($inJob.Input.prompt) {
-            @(foreach ($line in $inJob.Input.prompt -split '(?&gt;\r\n|\n)') {
-                "&gt; $($line)"
-            }) -join [Environment]::NewLine
+            @(                
+                "# 🗩"
+
+                foreach ($line in $inJob.Input.prompt -split '(?&gt;\r\n|\n)') {
+                    "&gt; $($line)"
+                }
+
+            ) -join [Environment]::NewLine
+
             [Environment]::NewLine * 2
         }
+        elseif ($inJob.Input.message) {
+            @(                
+                foreach ($message in 
+                    $inJob.Input.message
+                ) {
+                    if ($message.role -eq 'user') {
+                        '# 🗩'
+                        "&gt; $($message.content)"
+                    } else {
+                        '# 🗨'
+                        $($message.Content)
+                    }
+                    
+                }
+            ) -join [Environment]::NewLine
+
+            [Environment]::NewLine * 2
+        }        
         foreach ($result in $jobResults) {
             if ($result.response) {
                 $result.response
